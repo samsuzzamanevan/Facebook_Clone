@@ -77,7 +77,7 @@ function Video() {
 
 
 
-              <div className='absolute bottom-20 px-2.5'>
+              <div className='absolute bottom-24 px-2.5'>
                 <Flex className='gap-x-2.5  w-full '>
                   <div className='w-10.5 h-10.5 rounded-full'>
                     <Image className='w-full h-full rounded-full' src={itme.profilepic ? itme.profilepic : itme.profileImage ? itme.profileImage : defaultpic}/>
