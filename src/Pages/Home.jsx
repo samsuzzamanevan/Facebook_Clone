@@ -130,8 +130,11 @@ function Home() {
                 })
             }
             else{
-                let index = extra.liker.indexOf(profile.Uid)
-                remove(ref(db , `posts/${id}/liker/${index}` ))
+                let updatedLiker = extra.liker.filter(
+                    uid => uid !== profile.Uid
+                )
+                
+                set(ref(db, `posts/${id}/liker`), updatedLiker)
             }
         }
         else {
