@@ -64,7 +64,7 @@ function Video() {
         {
           videoArr.map((itme, index) => {
             return <div className='bg-black h-screen mx-h-9/10  w-full relative snap-start' key={index}>
-              <Flex className='justify-between px-4 absolute top-10.5 w-full py-1.5'>
+              <Flex className='justify-between px-4 absolute top-1.5 w-full py-1.5'>
                 <Flex className='gap-x-3'>
                   <FaBars className='text-white' />
                   <Heading1 hea1Text="Reels" className='font-[roboto] font-bold text-xl text-white' />
