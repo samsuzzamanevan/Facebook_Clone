@@ -63,11 +63,11 @@ function Video() {
 
         {
           videoArr.map((itme, index) => {
-            return <div className='bg-black h-screen w-full relative snap-start' key={index}>
+            return <div className='bg-black h-screen mx-h-9/10  w-full relative snap-start' key={index}>
               <Flex className='justify-between px-4 absolute top-2.5 w-full py-1.5'>
                 <Flex className='gap-x-3'>
                   <FaBars className='text-white' />
-                  <Heading1 hea1Text="Reels" className='font-[roboto] font-bold text-lg text-white' />
+                  <Heading1 hea1Text="Reels" className='font-[roboto] font-bold text-xl text-white' />
                 </Flex>
                 <Flex className='gap-x-3'>
                   <BsSearch className='text-white' />
@@ -82,8 +82,8 @@ function Video() {
                   <div className='w-10.5 h-10.5 rounded-full'>
                     <Image className='w-full h-full rounded-full' src={itme.profilepic ? itme.profilepic : itme.profileImage ? itme.profileImage : defaultpic}/>
                   </div>
-                  <Peragraph pText={itme.username} className='font-[roboto] text-sm font-medium text-white w-40 leading-4.5' />
-                  <div className='py-0.5 px-1 border border-[rgba(199,199,199,0.44)] text-[rgb(250,244,244)] text-[10px] rounded-sm' >Follow</div>
+                  <Peragraph pText={itme.username} className='font-[roboto] text-xl font-medium text-white w-20 leading-4.5' />
+                  <div className='py-0.5 px-1 border border-[rgba(199,199,199,0.44)] text-[rgb(250,244,244)] text-[16px] rounded-sm' >Follow</div>
                 </Flex>
                 <Peragraph pText={itme.des} className='text-white font-[inter] text-md py-1.5 px-1.5' />
               </div>
