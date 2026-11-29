@@ -17,12 +17,14 @@ import { SlLike } from "react-icons/sl";
 import { FaRegComment } from "react-icons/fa6";
 import { PiShareFat } from "react-icons/pi";
 import Navbar from '../Layouts/Layout';
-import { getDatabase, ref, onValue } from "firebase/database";
+import { getDatabase, ref, onValue, set, remove } from "firebase/database";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import app from '../FirebaseConfig';
 import PostPage from './PostPage';
 import defaultProfile from '../assets/EmptyProfile.png'
 import StoryPage from './StoryPage';
+import { AiFillLike } from "react-icons/ai";
+import { BiLike } from "react-icons/bi";
 
 
 
@@ -51,10 +53,14 @@ function Home() {
             if (user) {
                 setProfile({
                     Name: user.displayName,
-                    Image: user.photoURL
+                    Image: user.photoURL,
+                    Uid: user.uid
                 })
             }
         })
+
+
+
 
         const starCountRef = ref(db, 'posts/');
         onValue(starCountRef, (snapshot) => {
@@ -63,10 +69,14 @@ function Home() {
             let arr2 = []
             data.forEach(itmes => {
 
-                arr2.push(itmes.val())
+                arr2.push({ ...itmes.val(), id: itmes.key })
             })
             setArr(arr2)
         });
+
+
+
+
 
         const starCountRef2 = ref(db, 'stories/');
         onValue(starCountRef2, (snapshot) => {
@@ -93,6 +103,66 @@ function Home() {
 
 
     let [postType, setPostType] = useState('A')
+
+
+
+    let extra;
+
+
+    let like = (id) => {
+
+        extra = arr.find(item => item.id === id)
+
+
+
+
+
+        console.log(extra.username)
+
+
+        if (extra.liker) {
+            if (!extra.liker.includes(profile.Uid)) {
+
+                set(ref(db, 'posts/' + id), {
+                    ...extra,
+                    liker: [...extra.liker, profile.Uid]
+
+                })
+            }
+            else{
+                let index = extra.liker.indexOf(profile.Uid)
+                remove(ref(db , `posts/${id}/liker/${index}` ))
+            }
+        }
+        else {
+
+            set(ref(db, 'posts/' + id), {
+                ...extra,
+                liker: [profile.Uid]
+
+            })
+
+        }
+
+
+
+
+
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -266,7 +336,21 @@ function Home() {
 
                                             <Flex className='gap-x-2.5 py-1.5 px-2'>
                                                 <div>
-                                                    <SlLike className='text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+
+
+                                                    {
+                                                        item.liker
+                                                        ?
+                                                        item.liker.includes(profile.Uid)
+                                                        ?  <AiFillLike className='text-[#234ac9] inline-block' onClick={() => like(item.id)} />
+                                                        :  <BiLike className='text-[#111111] inline-block' onClick={() => like(item.id)} />
+                                                        :   <BiLike  className='text-[#111111] inline-block' onClick={() => like(item.id)} />
+                                                    }
+                                                  
+
+
+
+                                                    <Span spanText={item.liker ? item.liker.length : ''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
                                                 </div>
                                                 <div>
                                                     <FaRegComment className='rotate-y-180 text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
@@ -327,7 +411,7 @@ function Home() {
                                     visuStory.storyType === "image"
                                         ?
                                         <Image src={visuStory.story} alt='askj' className='w-full h-full object-center object-cover' />
-                                        :visuStory.storyType === "video" &&
+                                        : visuStory.storyType === "video" &&
                                         <video src={visuStory.story} alt='askj' className='w-full h-full object-center object-cover' controls></video>
                                 }
                             </div>
