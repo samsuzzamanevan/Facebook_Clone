@@ -437,7 +437,7 @@ function Home() {
                 comment
                 &&
 
-                <div className={`commen min-h-110 max-h-2git00 w-full bg-blue-50 rounded-2xl pt-2 overflow-y-auto absolute ${comment ? "bottom-0" : "-bottom-20"} duration-300`} >
+                <div className={`commen min-h-110 max-h-180 w-full bg-blue-50 rounded-2xl pt-2 overflow-y-auto absolute ${comment ? "bottom-0" : "-bottom-20"} duration-300`} >
                     <div className='h-1 w-7.5 rounded-full bg-black mx-auto'></div>
 
                     <Flex className='flex-col items-start gap-y-4 px-3 pb-20'>
