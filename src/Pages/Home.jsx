@@ -25,6 +25,7 @@ import defaultProfile from '../assets/EmptyProfile.png'
 import StoryPage from './StoryPage';
 import { AiFillLike } from "react-icons/ai";
 import { BiLike } from "react-icons/bi";
+import Input from '../Layouts/Input';
 
 
 
@@ -117,7 +118,7 @@ function Home() {
 
 
 
-        console.log(extra.username)
+
 
 
         if (extra.liker) {
@@ -129,11 +130,11 @@ function Home() {
 
                 })
             }
-            else{
+            else {
                 let updatedLiker = extra.liker.filter(
                     uid => uid !== profile.Uid
                 )
-                
+
                 set(ref(db, `posts/${id}/liker`), updatedLiker)
             }
         }
@@ -159,10 +160,12 @@ function Home() {
 
 
 
+    let [comment, setComment] = useState(false)
 
 
 
 
+   
 
 
 
@@ -172,9 +175,8 @@ function Home() {
     return (
         <>
 
-
-
-
+        <div className={`${comment?'overflow-hidden':'overflow-auto'}`}>
+            
             {
                 postType === 'A'
                     ?
@@ -342,21 +344,28 @@ function Home() {
 
 
                                                     {
-                                                        item.liker
-                                                        ?
-                                                        item.liker.includes(profile.Uid)
-                                                        ?  <AiFillLike className='text-[#234ac9] inline-block' onClick={() => like(item.id)} />
-                                                        :  <BiLike className='text-[#111111] inline-block' onClick={() => like(item.id)} />
-                                                        :   <BiLike  className='text-[#111111] inline-block' onClick={() => like(item.id)} />
+                                                        Array.isArray(item.liker) &&
+                                                            item["liker"].includes(profile.Uid) ? (
+                                                            <AiFillLike
+                                                                className='text-[#234ac9] inline-block'
+                                                                onClick={() => like(item.id)}
+                                                            />
+                                                        ) : (
+                                                            <BiLike
+                                                                className='text-[#111111] inline-block'
+                                                                onClick={() => like(item.id)}
+                                                            />
+                                                        )
+
                                                     }
-                                                  
 
 
 
-                                                    <Span spanText={item.liker ? item.liker.length : ''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+
+                                                    <Span spanText={Array.isArray(item.liker) ? item.liker.length : ''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
                                                 </div>
                                                 <div>
-                                                    <FaRegComment className='rotate-y-180 text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+                                                    <FaRegComment className='rotate-y-180 text-[#585858] inline-block' onClick={() => setComment(true)} /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
                                                 </div>
                                                 <div>
                                                     <PiShareFat className=' text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
@@ -420,6 +429,120 @@ function Home() {
                             </div>
             }
 
+
+        </div>
+
+
+            {
+                comment
+                &&
+
+                <div className={`commen min-h-110 max-h-110 w-full bg-blue-50 rounded-2xl pt-2 overflow-y-auto absolute ${comment ? "bottom-0" : "-bottom-20"} duration-300`} >
+                    <div className='h-1 w-7.5 rounded-full bg-black mx-auto'></div>
+
+                    <Flex className='flex-col items-start gap-y-4 px-3 pb-20'>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+                        <Flex className='gap-x-3'>
+                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
+                            <div>
+                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
+                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
+                            </div>
+                        </Flex>
+
+                    </Flex>
+
+
+                    <div className='bg-white w-full fixed pt-4 pb-2 bottom-0 text-center'>
+
+                        <Input className='w-9/10 py-1 font-[inter] text-md  px-4   outline-none rounded-2xl bg-blue-100' inpText="write a comment" />
+                    </div>
+
+                </div>
+            }
 
 
 
