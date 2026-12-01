@@ -182,41 +182,50 @@ function Home() {
 
     let [comments, setComments] = useState([])
 
-
     let commentPro = (id) => {
+        let post = arr.find(item => item.id === id)
+    
         setComment(id)
-        setComments(arr.filter(item => item.id === id)[0].Comment)
+    
+        setComments(
+            Array.isArray(post?.Comment)
+                ? post.Comment
+                : post?.Comment
+                    ? Object.values(post.Comment)
+                    : []
+        )
     }
 
 
 
-
-
-    console.log(comments)
 
     let commentCollect = () => {
-        if (!commentInput) return
-
-        let data = arr.filter(item => item.id === comment)[0]
-
-
-        if (data.Comment) {
-            set(ref(db, 'posts/' + comment), {
-                ...data,
-                Comment: [...data.Comment, { commenterProfile: profile.Image, commenterName: profile.Name, comment: commentInput }]
-            })
+        if (!commentInput.trim() || !comment) return
+    
+        let data = arr.find(item => item.id === comment)
+    
+        if (!data) return
+    
+        let oldComments = Array.isArray(data.Comment)
+            ? data.Comment
+            : data.Comment
+                ? Object.values(data.Comment)
+                : []
+    
+        let newComment = {
+            commenterProfile: profile.Image,
+            commenterName: profile.Name,
+            comment: commentInput.trim()
         }
-        else {
-            set(ref(db, 'posts/' + comment), {
-                ...data,
-                Comment: [{ commenterProfile: profile.Image, commenterName: profile.Name, comment: commentInput }]
-            })
-        }
-        setComments(arr.filter(item => item.id === comment)[0].Comment)
+    
+        let updatedComments = [...oldComments, newComment]
+    
+        set(ref(db, `posts/${comment}/Comment`), updatedComments)
+    
+        setComments(updatedComments)
+    
         setCommentInput('')
-
     }
-
 
 
 
@@ -419,7 +428,7 @@ function Home() {
                                                         <FaRegComment
                                                             className='rotate-y-180 text-[#585858] inline-block'
                                                             onClick={() => commentPro(item.id)}
-                                                        /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+                                                        /><Span spanText={item.Comment?item.Comment.length:''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
                                                     </div>
                                                     <div>
                                                         <PiShareFat className=' text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
@@ -507,7 +516,7 @@ function Home() {
                             </div>
 
                             {/* Comments list */}
-                            <div className="flex flex-col gap-y-5 overflow-y-auto p-3">
+                            <div className="flex flex-col gap-y-5 overflow-y-auto pb-20 px-1.5">
 
 
 
@@ -539,7 +548,7 @@ function Home() {
                             </div>
 
                             {/* Comment input */}
-                            <div className="border-t border-[#d6d3d3] p-3 bg-white flex items-center gap-x-1.5">
+                            <div className="border-t border-[#d6d3d3] p-3 bg-white flex fixed bottom-0 w-full items-center gap-x-1.5">
 
                                 <Input value={commentInput} className="  w-9/10 py-2 px-4 outline-none rounded-full  bg-gray-100" inpText="Write a comment..." onchange={(e) => setCommentInput(e.target.value)} />
                                 <IoSend className='text-blue-400 text-2xl' onClick={commentCollect} />
