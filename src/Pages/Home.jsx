@@ -6,7 +6,7 @@ import Heading1 from '../Layouts/Heading1';
 import Peragraph from '../Layouts/Peragraph';
 import Span from '../Layouts/Span';
 import Image from '../Layouts/Image';
-import { BsSearch } from "react-icons/bs";
+import { BsFillSendFill, BsSearch } from "react-icons/bs";
 import { FaFacebookMessenger } from "react-icons/fa";
 import Evan from '../assets/Evan.jpeg'
 import { BsFileImage } from "react-icons/bs";
@@ -26,6 +26,7 @@ import StoryPage from './StoryPage';
 import { AiFillLike } from "react-icons/ai";
 import { BiLike } from "react-icons/bi";
 import Input from '../Layouts/Input';
+import { IoSend } from 'react-icons/io5';
 
 
 
@@ -160,12 +161,62 @@ function Home() {
 
 
 
-    let [comment, setComment] = useState(false)
+    let [comment, setComment] = useState(null)
+    let [commentInput, setCommentInput] = useState('')
+
+
+
+    useEffect(() => {
+        if (comment) {
+            document.body.style.overflow = 'hidden'
+        } else {
+            document.body.style.overflow = ''
+        }
+
+        return () => {
+            document.body.style.overflow = ''
+        }
+    }, [comment])
+
+
+
+    let [comments, setComments] = useState([])
+
+
+    let commentPro = (id) => {
+        setComment(id)
+        setComments(arr.filter(item => item.id === id)[0].Comment)
+    }
 
 
 
 
-   
+
+    console.log(comments)
+
+    let commentCollect = () => {
+        if (!commentInput) return
+
+        let data = arr.filter(item => item.id === comment)[0]
+
+
+        if (data.Comment) {
+            set(ref(db, 'posts/' + comment), {
+                ...data,
+                Comment: [...data.Comment, { commenterProfile: profile.Image, commenterName: profile.Name, comment: commentInput }]
+            })
+        }
+        else {
+            set(ref(db, 'posts/' + comment), {
+                ...data,
+                Comment: [{ commenterProfile: profile.Image, commenterName: profile.Name, comment: commentInput }]
+            })
+        }
+        setComments(arr.filter(item => item.id === comment)[0].Comment)
+        setCommentInput('')
+
+    }
+
 
 
 
@@ -175,376 +226,330 @@ function Home() {
     return (
         <>
 
-        <div className={`${comment?'overflow-hidden':'overflow-auto'}`}>
-            
-            {
-                postType === 'A'
-                    ?
-                    <>
-                        {/* logo part start */}
+            <div className={`${comment ? 'overflow-hidden' : 'overflow-auto'}`}>
 
-                        <div className='w-11/12 mx-auto py-3 overflow-x-hidden bg-white'>
+                {
+                    postType === 'A'
+                        ?
+                        <>
+                            {/* logo part start */}
 
-                            <Flex className='justify-between'>
+                            <div className='w-11/12 mx-auto py-3 overflow-x-hidden bg-white'>
 
-                                <Flex className='gap-x-2'>
-                                    <FaBars />
-                                    <Heading1 hea1Text='facebook' className='font-[raleway] text-2xl font-extrabold text-blue-600' />
-                                </Flex>
+                                <Flex className='justify-between'>
 
-                                <Flex className='gap-x-4'>
-                                    <div className='border rounded-sm'>
-                                        <MdAdd />
-                                    </div>
-                                    <BsSearch />
-                                    <FaFacebookMessenger />
-                                </Flex>
+                                    <Flex className='gap-x-2'>
+                                        <FaBars />
+                                        <Heading1 hea1Text='facebook' className='font-[raleway] text-2xl font-extrabold text-blue-600' />
+                                    </Flex>
 
-                            </Flex>
-                        </div>
-
-                        {/* logo part end  */}
-
-
-
-                        {/* Post part start */}
-
-                        <div className='w-19/20 mx-auto py-1 overflow-x-hidden bg-white'>
-                            <Flex className='justify-between'>
-
-                                <div className='w-9.5 h-9.5  '>
-                                    <Image className='object-cover object-center w-full h-full rounded-full' src={profile.Image ? profile.Image : defaultProfile} />
-                                </div>
-                                <div className=' py-0.5 px-4 w-8/10  rounded-2xl border border-[rgba(0,0,0,0.25)] font-[roboto] text-base text-[rgba(0,0,0,0.76)]' onClick={() => setPostType("C")}>
-                                    What's on your mind?
-                                </div>
-                                <BsFileImage className='text-[#838282]' onClick={() => setPostType("C")} />
-
-                            </Flex>
-                        </div>
-
-                        {/* Post part end */}
-
-
-                        <div className='bg-[rgba(105,134,145,0.3)]'>
-
-
-
-                            {/* Story part start */}
-
-
-                            <div className='py-2 overflow-x-auto scrollbar-none bg-white'>
-                                <Flex className='gap-x-1 w-max'>
-
-                                    <div className='h-50 w-30 rounded-md ms-1 bg-blue-50 relative border border-[#57555525]' onClick={() => setPostType("B")}>
-                                        <div className='p-2.5 text-white bg-blue-600 rounded-full border-2 border-white absolute bottom-8 left-11 '>
+                                    <Flex className='gap-x-4'>
+                                        <div className='border rounded-sm'>
                                             <MdAdd />
                                         </div>
-                                        <Peragraph pText='Create story' className='font-[roboto] text-[10px] text-black absolute bottom-0.5 left-[50%] -translate-x-9  w-17 text-center' />
-                                        <Image alt='adsf' src={profile.Image ? profile.Image : defaultProfile} className='w-full h-7/10 border-b-[rgba(141,139,139,0.2)] border-b object-top object-cover rounded-t-md border-0' />
-                                    </div>
-
-
-
-                                    {
-                                        storyArr.map((items, index) => {
-
-                                            return <div className='h-50 w-30 rounded-md  relative' key={index} onClick={() => visualStory(items)}>
-                                                <div className='h-9.5 w-9.5 rounded-full  absolute top-1.5 left-1.5'>
-                                                    <Image className='object-cover object-center' src={items.profilepic ? items.profilepic : defaultProfile} />
-                                                </div>
-                                                <Peragraph pText={items.username} className='font-[roboto] text-[10px] font-semibold text-white absolute bottom-3 left-2' />
-                                                {
-                                                    items.storyType == 'image'
-                                                        ?
-                                                        <Image alt='asdf' className='w-full h-full object-top object-cover rounded-md border-0' src={items.story} />
-                                                        : items.storyType == 'video'
-                                                        &&
-                                                        <video src={items.story} className='w-full h-full  rounded-md border-0'></video>
-
-                                                }
-                                            </div>
-                                        })
-                                    }
+                                        <BsSearch />
+                                        <FaFacebookMessenger />
+                                    </Flex>
 
                                 </Flex>
                             </div>
 
-
-
-                            {/* Story part end */}
-
+                            {/* logo part end  */}
 
 
 
-                            {/* Post part Start */}
+                            {/* Post part start */}
+
+                            <div className='w-19/20 mx-auto py-1 overflow-x-hidden bg-white'>
+                                <Flex className='justify-between'>
+
+                                    <div className='w-9.5 h-9.5  '>
+                                        <Image className='object-cover object-center w-full h-full rounded-full' src={profile.Image ? profile.Image : defaultProfile} />
+                                    </div>
+                                    <div className=' py-0.5 px-4 w-8/10  rounded-2xl border border-[rgba(0,0,0,0.25)] font-[roboto] text-base text-[rgba(0,0,0,0.76)]' onClick={() => setPostType("C")}>
+                                        What's on your mind?
+                                    </div>
+                                    <BsFileImage className='text-[#838282]' onClick={() => setPostType("C")} />
+
+                                </Flex>
+                            </div>
+
+                            {/* Post part end */}
 
 
-                            <div>
+                            <div className='bg-[rgba(105,134,145,0.3)]'>
+
+
+
+                                {/* Story part start */}
+
+
+                                <div className='py-2 overflow-x-auto scrollbar-none bg-white'>
+                                    <Flex className='gap-x-1 w-max'>
+
+                                        <div className='h-50 w-30 rounded-md ms-1 bg-blue-50 relative border border-[#57555525]' onClick={() => setPostType("B")}>
+                                            <div className='p-2.5 text-white bg-blue-600 rounded-full border-2 border-white absolute bottom-8 left-11 '>
+                                                <MdAdd />
+                                            </div>
+                                            <Peragraph pText='Create story' className='font-[roboto] text-[10px] text-black absolute bottom-0.5 left-[50%] -translate-x-9  w-17 text-center' />
+                                            <Image alt='adsf' src={profile.Image ? profile.Image : defaultProfile} className='w-full h-7/10 border-b-[rgba(141,139,139,0.2)] border-b object-top object-cover rounded-t-md border-0' />
+                                        </div>
+
+
+
+                                        {
+                                            storyArr.map((items, index) => {
+
+                                                return <div className='h-50 w-30 rounded-md  relative' key={index} onClick={() => visualStory(items)}>
+                                                    <div className='h-9.5 w-9.5 rounded-full  absolute top-1.5 left-1.5'>
+                                                        <Image className='object-cover object-center' src={items.profilepic ? items.profilepic : defaultProfile} />
+                                                    </div>
+                                                    <Peragraph pText={items.username} className='font-[roboto] text-[10px] font-semibold text-white absolute bottom-3 left-2' />
+                                                    {
+                                                        items.storyType == 'image'
+                                                            ?
+                                                            <Image alt='asdf' className='w-full h-full object-top object-cover rounded-md border-0' src={items.story} />
+                                                            : items.storyType == 'video'
+                                                            &&
+                                                            <video src={items.story} className='w-full h-full  rounded-md border-0'></video>
+
+                                                    }
+                                                </div>
+                                            })
+                                        }
+
+                                    </Flex>
+                                </div>
+
+
+
+                                {/* Story part end */}
+
+
+
+
+                                {/* Post part Start */}
+
+
+                                <div className='pb-12'>
+
+
+
+                                    {
+                                        arr.map((item, index) => {
+
+
+                                            return <div className='bg-white my-1' key={index}>
+
+                                                <Flex className='justify-between px-2 py-1 pt-2'>
+
+                                                    <Flex className='gap-x-1.5'>
+
+                                                        <div className='w-9.5 h-9.5 '>
+                                                            <Image className='object-cover object-center w-full h-full rounded-full' src={item.profileImage ? item.profileImage : defaultProfile} />
+                                                        </div>
+
+                                                        <div>
+                                                            <Peragraph pText={item.username} className='text-sm font-semibold font-[inter] leading-6' />
+                                                            <Flex className='gap-x-px'>
+                                                                <Span spanText='9h' className='text-[12px] font-semibold text-[#585858] font-[inter] leading-0.5' />
+                                                                <div className='w-0.5 rounded-full h-0.5 bg-[rgba(0,0,0,0.16)]'></div>
+                                                                <FaEarthAsia className='text-[#8d8c8c] h-2.5' />
+                                                            </Flex>
+                                                        </div>
+
+                                                    </Flex>
+
+
+                                                    <Flex className='gap-x-3'>
+                                                        <BsThreeDots className='text-[#464444]' />
+                                                        <RxCross2 className='text-[#444444]' />
+                                                    </Flex>
+
+                                                </Flex>
+
+                                                <Peragraph className='font-[inter] text-sm font-medium px-4 py-2' pText={item.des} />
+
+                                                {
+                                                    item.post
+                                                        ?
+                                                        <div className='h-40 w-full bg-blue-50'>
+                                                            {
+                                                                item.filetype == 'image'
+                                                                    ?
+                                                                    <Image className='h-full w-full object-center object-contain' src={item.post} />
+                                                                    :
+                                                                    item.filetype == 'video'
+                                                                        ?
+                                                                        <video src={item.post} controls className='h-full w-full object-center object-contain'></video>
+                                                                        : ''
+                                                            }
+                                                        </div>
+                                                        : ''
+                                                }
+
+
+
+                                                <Flex className='gap-x-2.5 py-1.5 px-2'>
+                                                    <div>
+
+
+                                                        {
+                                                            Array.isArray(item.liker) &&
+                                                                item["liker"].includes(profile.Uid) ? (
+                                                                <AiFillLike
+                                                                    className='text-[#234ac9] inline-block'
+                                                                    onClick={() => like(item.id)}
+                                                                />
+                                                            ) : (
+                                                                <BiLike
+                                                                    className='text-[#111111] inline-block'
+                                                                    onClick={() => like(item.id)}
+                                                                />
+                                                            )
+
+                                                        }
+
+
+
+
+                                                        <Span spanText={Array.isArray(item.liker) ? item.liker.length : ''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+                                                    </div>
+                                                    <div>
+                                                        <FaRegComment
+                                                            className='rotate-y-180 text-[#585858] inline-block'
+                                                            onClick={() => commentPro(item.id)}
+                                                        /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+                                                    </div>
+                                                    <div>
+                                                        <PiShareFat className=' text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+                                                    </div>
+                                                </Flex>
+
+
+
+
+                                            </div>
+                                        })
+                                    }
+
+
+
+
+
+
+
+
+
+                                </div>
+
+
+
+                                {/* Post part end */}
+                            </div>
+                            <Navbar />
+
+
+                        </>
+
+
+
+                        : postType === 'B'
+                            ?
+                            <StoryPage name={profile.Name} image={profile.Image} setPostType={setPostType} />
+                            : postType === 'C'
+                                ?
+                                <PostPage name={profile.Name} image={profile.Image} setPostType={setPostType} />
+                                :
+                                postType === "D"
+                                &&
+                                <div className='h-screen w-full relative '>
+                                    <Flex className='justify-between px-1.5 absolute w-full top-1.5'>
+                                        <Flex className='gap-x-1.5  top-1.5 left-1.5'>
+                                            <div className='w-9.5 h-9.5  top-2.5 left-1.5 '>
+                                                <Image className='object-cover object-center w-full h-full rounded-full' src={visuStory.profilepic ? visuStory.profilepic : defaultProfile} />
+                                            </div>
+                                            <Peragraph pText={visuStory.username} className="font-[inter] text-base font-medium text-white" />
+                                        </Flex>
+                                        <RxCross1 className='text-white' onClick={() => setPostType("A")} />
+                                    </Flex>
+                                    {
+                                        visuStory.storyType === "image"
+                                            ?
+                                            <Image src={visuStory.story} alt='askj' className='w-full h-full object-center object-cover' />
+                                            : visuStory.storyType === "video" &&
+                                            <video src={visuStory.story} alt='askj' className='w-full h-full object-center object-cover' controls></video>
+                                    }
+                                </div>
+                }
+
+
+            </div>
+
+
+
+            {
+                comment && (
+                    <>
+                        {/* Background overlay */}
+                        <div className="fixed inset-0 bg-black/40 z-40" onClick={() => setComment(null)} />
+
+                        {/* Comment bottom sheet */}
+                        <div className="  fixed bottom-0 left-0  w-full h-[75vh]  bg-white rounded-t-2xl z-50 flex flex-col  overflow-hidden">
+
+                            {/* Header */}
+                            <div className="py-3">
+                                <div
+                                    className="w-10 h-1 bg-gray-400 rounded-full mx-auto"
+                                    onClick={() => setComment(null)}
+                                />
+
+                            </div>
+
+                            {/* Comments list */}
+                            <div className="flex flex-col gap-y-5 overflow-y-auto p-3">
 
 
 
                                 {
-                                    arr.map((item, index) => {
+                                    comments.map((item, index) => {
+                                     return   <Flex className="gap-x-3 items-start">
+                                            <Image
+                                                src={item.commenterProfile || defaultProfile}
+                                                className="w-10 h-10 rounded-full object-cover"
+                                            />
 
+                                            <div className="bg-gray-100 rounded-2xl px-3 py-2">
+                                                <Span
+                                                    spanText={item.commenterName}
+                                                    className="font-semibold text-sm"
+                                                />
 
-                                        return <div className='bg-white my-1' key={index}>
-
-                                            <Flex className='justify-between px-2 py-1 pt-2'>
-
-                                                <Flex className='gap-x-1.5'>
-
-                                                    <div className='w-9.5 h-9.5 '>
-                                                        <Image className='object-cover object-center w-full h-full rounded-full' src={item.profileImage ? item.profileImage : defaultProfile} />
-                                                    </div>
-
-                                                    <div>
-                                                        <Peragraph pText={item.username} className='text-sm font-semibold font-[inter] leading-6' />
-                                                        <Flex className='gap-x-px'>
-                                                            <Span spanText='9h' className='text-[12px] font-semibold text-[#585858] font-[inter] leading-0.5' />
-                                                            <div className='w-0.5 rounded-full h-0.5 bg-[rgba(0,0,0,0.16)]'></div>
-                                                            <FaEarthAsia className='text-[#8d8c8c] h-2.5' />
-                                                        </Flex>
-                                                    </div>
-
-                                                </Flex>
-
-
-                                                <Flex className='gap-x-3'>
-                                                    <BsThreeDots className='text-[#464444]' />
-                                                    <RxCross2 className='text-[#444444]' />
-                                                </Flex>
-
-                                            </Flex>
-
-                                            <Peragraph className='font-[inter] text-sm font-medium px-4 py-2' pText={item.des} />
-
-                                            {
-                                                item.post
-                                                    ?
-                                                    <div className='h-40 w-full bg-blue-50'>
-                                                        {
-                                                            item.filetype == 'image'
-                                                                ?
-                                                                <Image className='h-full w-full object-center object-contain' src={item.post} />
-                                                                :
-                                                                item.filetype == 'video'
-                                                                    ?
-                                                                    <video src={item.post} controls className='h-full w-full object-center object-contain'></video>
-                                                                    : ''
-                                                        }
-                                                    </div>
-                                                    : ''
-                                            }
-
-
-
-                                            <Flex className='gap-x-2.5 py-1.5 px-2'>
-                                                <div>
-
-
-                                                    {
-                                                        Array.isArray(item.liker) &&
-                                                            item["liker"].includes(profile.Uid) ? (
-                                                            <AiFillLike
-                                                                className='text-[#234ac9] inline-block'
-                                                                onClick={() => like(item.id)}
-                                                            />
-                                                        ) : (
-                                                            <BiLike
-                                                                className='text-[#111111] inline-block'
-                                                                onClick={() => like(item.id)}
-                                                            />
-                                                        )
-
-                                                    }
-
-
-
-
-                                                    <Span spanText={Array.isArray(item.liker) ? item.liker.length : ''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
-                                                </div>
-                                                <div>
-                                                    <FaRegComment className='rotate-y-180 text-[#585858] inline-block' onClick={() => setComment(true)} /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
-                                                </div>
-                                                <div>
-                                                    <PiShareFat className=' text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
-                                                </div>
-                                            </Flex>
-
-
-
-
-                                        </div>
+                                                <Peragraph
+                                                    pText={item.comment}
+                                                    className="text-sm min-w-50"
+                                                />
+                                            </div>
+                                        </Flex>
                                     })
                                 }
 
 
 
+                            </div>
 
+                            {/* Comment input */}
+                            <div className="border-t border-[#d6d3d3] p-3 bg-white flex items-center gap-x-1.5">
 
-
-
-
+                                <Input value={commentInput} className="  w-9/10 py-2 px-4 outline-none rounded-full  bg-gray-100" inpText="Write a comment..." onchange={(e) => setCommentInput(e.target.value)} />
+                                <IoSend className='text-blue-400 text-2xl' onClick={commentCollect} />
 
                             </div>
 
-
-
-                            {/* Post part end */}
                         </div>
-                        <Navbar />
-
-
                     </>
-
-
-
-                    : postType === 'B'
-                        ?
-                        <StoryPage name={profile.Name} image={profile.Image} setPostType={setPostType} />
-                        : postType === 'C'
-                            ?
-                            <PostPage name={profile.Name} image={profile.Image} setPostType={setPostType} />
-                            :
-                            postType === "D"
-                            &&
-                            <div className='h-screen w-full relative '>
-                                <Flex className='justify-between px-1.5 absolute w-full top-1.5'>
-                                    <Flex className='gap-x-1.5  top-1.5 left-1.5'>
-                                        <div className='w-9.5 h-9.5  top-2.5 left-1.5 '>
-                                            <Image className='object-cover object-center w-full h-full rounded-full' src={visuStory.profilepic ? visuStory.profilepic : defaultProfile} />
-                                        </div>
-                                        <Peragraph pText={visuStory.username} className="font-[inter] text-base font-medium text-white" />
-                                    </Flex>
-                                    <RxCross1 className='text-white' onClick={() => setPostType("A")} />
-                                </Flex>
-                                {
-                                    visuStory.storyType === "image"
-                                        ?
-                                        <Image src={visuStory.story} alt='askj' className='w-full h-full object-center object-cover' />
-                                        : visuStory.storyType === "video" &&
-                                        <video src={visuStory.story} alt='askj' className='w-full h-full object-center object-cover' controls></video>
-                                }
-                            </div>
+                )
             }
-
-
-        </div>
-
-
-            {
-                comment
-                &&
-
-                <div className={`commen min-h-110 max-h-180 w-full bg-blue-50 rounded-2xl pt-2 overflow-y-auto absolute ${comment ? "bottom-0" : "-bottom-20"} duration-300`} >
-                    <div className='h-1 w-7.5 rounded-full bg-black mx-auto'></div>
-
-                    <Flex className='flex-col items-start gap-y-4 px-3 pb-20'>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-                        <Flex className='gap-x-3'>
-                            <Image className='w-9.5 h-9.5 rounded-full object-top object-cover bg-amber-500' />
-                            <div>
-                                <Span className='font-[inter] text-sm font-medium' spanText="asdrads" />
-                                <Peragraph className='font-[inter] text-base font-normal' pText='lkjaser' />
-                            </div>
-                        </Flex>
-
-                    </Flex>
-
-
-                    <div className='bg-white w-full fixed pt-4 pb-2 bottom-0 text-center'>
-
-                        <Input className='w-9/10 py-1 font-[inter] text-md  px-4   outline-none rounded-2xl bg-blue-100' inpText="write a comment" />
-                    </div>
-
-                </div>
-            }
-
-
 
 
 
