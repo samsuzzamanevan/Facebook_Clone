@@ -27,7 +27,9 @@ import { AiFillLike } from "react-icons/ai";
 import { BiLike } from "react-icons/bi";
 import Input from '../Layouts/Input';
 import { IoSend } from 'react-icons/io5';
-
+import "react-time-ago/locale/en"
+import ReactTimeAgo from "react-time-ago"
+import Moment from 'react-moment';
 
 
 // 4ta kaaj baqu ase, 1.. like , 2.. comment , 3.. ekta nirdisto time er por story delete hoye jawa , 4.. post create hole tar time dekhano...
@@ -182,11 +184,12 @@ function Home() {
 
     let [comments, setComments] = useState([])
 
+
     let commentPro = (id) => {
         let post = arr.find(item => item.id === id)
-    
+
         setComment(id)
-    
+
         setComments(
             Array.isArray(post?.Comment)
                 ? post.Comment
@@ -199,35 +202,50 @@ function Home() {
 
 
 
+
     let commentCollect = () => {
         if (!commentInput.trim() || !comment) return
-    
+
         let data = arr.find(item => item.id === comment)
-    
+
         if (!data) return
-    
+
         let oldComments = Array.isArray(data.Comment)
             ? data.Comment
             : data.Comment
                 ? Object.values(data.Comment)
                 : []
-    
+
         let newComment = {
             commenterProfile: profile.Image,
             commenterName: profile.Name,
             comment: commentInput.trim()
         }
-    
+
         let updatedComments = [...oldComments, newComment]
-    
+
         set(ref(db, `posts/${comment}/Comment`), updatedComments)
-    
+
         setComments(updatedComments)
-    
+        console.log(comments)
         setCommentInput('')
     }
 
 
+
+
+    
+    let [currentTime,setCurrentTime] = useState(Date.now())
+
+
+    useEffect(()=>{
+        let timer = setInterval(() => {
+            setCurrentTime(Date.now())
+        }, 60000);
+
+        return (()=> clearInterval(timer))
+
+    },[])
 
 
 
@@ -307,7 +325,7 @@ function Home() {
 
 
                                         {
-                                            storyArr.map((items, index) => {
+                                            storyArr.filter((item,index)=> item.expiresAt> currentTime).map((items, index) => {
 
                                                 return <div className='h-50 w-30 rounded-md  relative' key={index} onClick={() => visualStory(items)}>
                                                     <div className='h-9.5 w-9.5 rounded-full  absolute top-1.5 left-1.5'>
@@ -361,7 +379,14 @@ function Home() {
                                                         <div>
                                                             <Peragraph pText={item.username} className='text-sm font-semibold font-[inter] leading-6' />
                                                             <Flex className='gap-x-px'>
-                                                                <Span spanText='9h' className='text-[12px] font-semibold text-[#585858] font-[inter] leading-0.5' />
+
+                                                                <Moment className='text-[12px] font-semibold text-[#585858] font-[inter] leading-0.5'
+                                                                    fromNowShort
+                                                                    interval={1000}
+                                                                >
+                                                                    {new Date(item.time)}
+                                                                </Moment>
+
                                                                 <div className='w-0.5 rounded-full h-0.5 bg-[rgba(0,0,0,0.16)]'></div>
                                                                 <FaEarthAsia className='text-[#8d8c8c] h-2.5' />
                                                             </Flex>
@@ -428,7 +453,7 @@ function Home() {
                                                         <FaRegComment
                                                             className='rotate-y-180 text-[#585858] inline-block'
                                                             onClick={() => commentPro(item.id)}
-                                                        /><Span spanText={item.Comment?item.Comment.length:''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
+                                                        /><Span spanText={item.Comment ? item.Comment.length : ''} className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
                                                     </div>
                                                     <div>
                                                         <PiShareFat className=' text-[#585858] inline-block' /><Span spanText='100' className='text-sm text-[rgba(0,0,0,0.6)] font-[roboto] ms-1' />
@@ -516,13 +541,13 @@ function Home() {
                             </div>
 
                             {/* Comments list */}
-                            <div className="flex flex-col gap-y-5 overflow-y-auto pb-20 px-1.5">
+                            <div className="flex flex-col gap-y-5 overflow-y-auto p-3">
 
 
 
                                 {
                                     comments.map((item, index) => {
-                                     return   <Flex className="gap-x-3 items-start">
+                                        return <Flex className="gap-x-3 items-start">
                                             <Image
                                                 src={item.commenterProfile || defaultProfile}
                                                 className="w-10 h-10 rounded-full object-cover"
@@ -548,7 +573,7 @@ function Home() {
                             </div>
 
                             {/* Comment input */}
-                            <div className="border-t border-[#d6d3d3] p-3 bg-white flex fixed bottom-0 w-full items-center gap-x-1.5">
+                            <div className="border-t border-[#d6d3d3] p-3 bg-white fixed bottom-0 w-full flex items-center gap-x-1.5">
 
                                 <Input value={commentInput} className="  w-9/10 py-2 px-4 outline-none rounded-full  bg-gray-100" inpText="Write a comment..." onchange={(e) => setCommentInput(e.target.value)} />
                                 <IoSend className='text-blue-400 text-2xl' onClick={commentCollect} />

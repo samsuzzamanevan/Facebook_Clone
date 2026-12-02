@@ -11,6 +11,8 @@ import app from '../FirebaseConfig'
 import { Oval } from 'react-loader-spinner'
 import defaultProfile from '../assets/EmptyProfile.png'
 import { RxCross2 } from "react-icons/rx";
+import { time } from 'motion'
+
 
 
 function PostPage({ className, image, name, setPostType }) {
@@ -26,8 +28,11 @@ function PostPage({ className, image, name, setPostType }) {
 
 
 
-
-
+   const date = Date.now()
+   const present = new Date()
+   const hours = present.getDate()
+    console.log(date)
+    console.log(hours)
 
 
     let post = () => {
@@ -51,7 +56,7 @@ function PostPage({ className, image, name, setPostType }) {
             })
                 .then(res => res.json())
                 .then(res => {
-
+                    
                     let url = res.secure_url
                     let type = res.resource_type
                     set(push(ref(db, 'posts/')), {
@@ -59,7 +64,8 @@ function PostPage({ className, image, name, setPostType }) {
                         profileImage: image,
                         post: url,
                         des: postDes,
-                        filetype: type
+                        filetype: type,
+                        time: Date.now()
                     }).then(() => {
                         setVisImg(null)
                         setPostType("A")
@@ -102,6 +108,7 @@ function PostPage({ className, image, name, setPostType }) {
         setFile(file.type)
         setVisImg(URL.createObjectURL(file))
     }
+
 
 
 
